@@ -1,0 +1,29 @@
+{
+  "class_id": "saturday-percussion",
+  "seats": ["left", "right"],
+  "score": {
+    "name": "两席口令练习",
+    "beats": 8,
+    "exercises": [
+      {"exercise_id": "warmup", "first": 1, "last": 2},
+      {"exercise_id": "duet", "first": 4, "last": 6}
+    ]
+  },
+  "revision": {
+    "name": "两席口令练习",
+    "beats": 8,
+    "exercises": [
+      {"exercise_id": "warmup", "first": 1, "last": 2},
+      {"exercise_id": "duet", "first": 5, "last": 7}
+    ]
+  },
+  "strikes": [
+    {"seat": "left", "beat": 1, "action_id": "L1"},
+    {"seat": "left", "beat": 4, "action_id": "L4"},
+    {"seat": "left", "beat": 6, "action_id": "L6"},
+    {"seat": "right", "beat": 5, "action_id": "R5"}
+  ],
+  "delivery": ["L6", "R5"],
+  "close_at": 7,
+  "request_id": "duet-workday"
+}
