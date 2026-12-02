@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from app.protocol import JsonHandler, NotFoundError, UnavailableError, fields, label
 from app.station.reports import collect
 from app.station.session import act, open_station
+from app.station.shared import init_shared_store, prepare_shared, shared_window
 from app.station.store import connect_station, init_station_store
 
 
@@ -49,12 +50,20 @@ class StationHandler(JsonHandler):
             if path == '/collect':
                 fields(data, 'station_id', 'first', 'last')
                 return {'report': collect(db, **data)}
+            if path == '/shared_window':
+                fields(data, 'station_id', 'exercise_id')
+                return shared_window(db, **data)
+            if path == '/prepare_shared':
+                fields(data, 'station_id', 'exercise_id', 'peer_material')
+                return prepare_shared(db, **data)
             raise NotFoundError('Unknown station route')
 
 
 def serve_station(database, seat, classroom, port=8001):
     label(seat, 'seat')
     init_station_store(database)
+    with closing(connect_station(database)) as db, db:
+        init_shared_store(db)
     handler = partial(StationHandler, database=database, seat=seat, classroom=classroom)
     return ThreadingHTTPServer(('127.0.0.1', port), handler)
 

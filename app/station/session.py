@@ -30,6 +30,7 @@ def session_view(session):
         'score': json.loads(session['score_json']),
         'beat': session['beat'],
         'next_ordinal': session['next_ordinal'],
+        'protected_exercise': session['protected_exercise'],
     }
 
 
@@ -48,10 +49,12 @@ def open_station(db, seat, resolve_assignment, round_id, assignment_id, station_
         local = find_local_round(db, round_id)
         if local is None:
             db.execute('''INSERT INTO local_sessions
-                (station_id, round_id, seat, assignment_id, score_json, beats)
-                VALUES (?, ?, ?, ?, ?, ?)''', (
+                (station_id, round_id, seat, assignment_id, score_json, beats,
+                 protected_exercise, material_key)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)''', (
                 station_id, round_id, seat, assignment_id,
                 json.dumps(assignment['score'], ensure_ascii=False), assignment['beats'],
+                assignment['protected_exercise'], assignment['material_key'],
             ))
             local = get_session(db, station_id)
         verify_binding(local, seat, round_id, assignment_id, station_id)

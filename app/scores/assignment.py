@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from app.protocol import NotFoundError, label
 
@@ -11,10 +11,12 @@ class StationAssignment:
     station_id: str
     version: int
     beats: int
+    protected_exercise: str | None
 
 
 _ASSIGNMENT_VIEW = '''
-    SELECT a.assignment_id, a.round_id, a.seat, a.station_id, r.version, s.beats
+    SELECT a.assignment_id, a.round_id, a.seat, a.station_id, r.version, s.beats,
+           r.protected_exercise
     FROM assignments AS a
     JOIN rounds AS r ON r.round_id = a.round_id
     JOIN scores AS s ON s.version = r.version
@@ -31,6 +33,10 @@ def init_assignments(db):
         UNIQUE (round_id, seat),
         UNIQUE (round_id, position)
     )''')
+
+
+def assignment_view(assignment):
+    return asdict(assignment)
 
 
 def issue_assignments(db, round_id, seats):

@@ -16,6 +16,13 @@ def station_transaction(db):
         yield db
 
 
+def _ensure_columns(db, table, columns):
+    existing = {row['name'] for row in db.execute(f'PRAGMA table_info({table})')}
+    for name, kind in columns.items():
+        if name not in existing:
+            db.execute(f'ALTER TABLE {table} ADD COLUMN {name} {kind}')
+
+
 def init_station_store(database):
     with closing(connect_station(database)) as db, station_transaction(db):
         db.execute('''CREATE TABLE IF NOT EXISTS local_sessions (
@@ -28,6 +35,10 @@ def init_station_store(database):
             beat INTEGER NOT NULL DEFAULT 1,
             next_ordinal INTEGER NOT NULL DEFAULT 1
         )''')
+        _ensure_columns(db, 'local_sessions', {
+            'protected_exercise': 'TEXT',
+            'material_key': 'TEXT NOT NULL DEFAULT ""',
+        })
         db.execute('''CREATE TABLE IF NOT EXISTS local_actions (
             station_id TEXT NOT NULL REFERENCES local_sessions(station_id),
             action_id TEXT NOT NULL,
